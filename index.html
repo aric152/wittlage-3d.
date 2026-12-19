@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#111a18">
+  <title>Wittlage — Schatten über der Burg</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}
+  </script>
+  <style>
+    :root{color-scheme:dark;--ivory:#efe6d2;--muted:#bdb29c;--gold:#d8b46c;--gold-bright:#f0d496;--line:#cbb68155;--pane:#141d1bea;--red:#a84e40;--green:#80966f}
+    *{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101817;color:var(--ivory);font-family:Georgia,"Palatino Linotype",serif}button{font:inherit;color:inherit;cursor:pointer}
+    #game,#world{position:absolute;inset:0;width:100%;height:100%}#world{display:block;touch-action:none}.shade{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 35%,#070d0c20 75%,#080d0cb3);z-index:1}
+    #hud{position:absolute;inset:0;z-index:2;pointer-events:none;display:none}#hud>*{pointer-events:auto}
+    .top{position:absolute;top:17px;left:20px;right:20px;display:grid;grid-template-columns:1fr minmax(210px,390px) 1fr;gap:14px;align-items:start}
+    .brand{display:flex;gap:10px;align-items:center;text-shadow:0 2px 8px #08100d}.crest{width:40px;height:42px;filter:drop-shadow(0 2px 5px #0008)}.brand-title{font-size:11px;letter-spacing:.23em;text-transform:uppercase;color:#f0d89c}.brand-sub{font-size:11px;color:#c1b695;margin-top:4px;letter-spacing:.08em}
+    .quest{padding:10px 14px 11px;background:linear-gradient(110deg,#121b18ed,#111b17c9);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:3px;box-shadow:0 7px 24px #090f0e70}.quest small{display:block;color:#ccb77f;text-transform:uppercase;letter-spacing:.16em;font:9px Arial,sans-serif;margin-bottom:5px}.quest strong{font-size:14px;font-weight:normal;line-height:1.35}.top-right{justify-self:end;display:flex;gap:8px;align-items:flex-start}
+    .tool{border:1px solid var(--line);background:#111b18d9;border-radius:4px;box-shadow:0 6px 22px #090f0e55}.stats{width:172px;padding:10px 12px}.stat-line{display:flex;justify-content:space-between;font:10px Arial,sans-serif;color:#d9cfb8;margin-bottom:5px}.meter{height:8px;background:#1a2420;border:1px solid #d5c28c42;margin-bottom:8px;overflow:hidden}.meter:last-child{margin-bottom:0}.fill{height:100%;width:100%;transition:width .2s}.hp-fill{background:linear-gradient(90deg,#842f2b,#d6654c)}.xp-fill{background:linear-gradient(90deg,#8b6a36,#e3c46e)}
+    #mapbox{width:150px;height:126px;padding:5px;position:relative}#minimap{width:100%;height:100%;display:block}.mapcap{position:absolute;left:9px;top:7px;font:9px Georgia;letter-spacing:.16em;color:#e5d7b4;text-transform:uppercase;text-shadow:0 1px 3px #16231b}
+    .quickbuttons{display:flex;gap:5px}.iconbtn{min-width:37px;height:37px;border:1px solid var(--line);border-radius:3px;background:#111b18e8;color:#e7d8b8}.iconbtn:hover,.tool:hover{border-color:var(--gold)}
+    #zone{position:absolute;left:50%;top:19px;transform:translateX(-50%);padding:6px 13px;border-radius:18px;background:#15211cc9;color:#eee3c5;font-size:12px;letter-spacing:.08em;white-space:nowrap;box-shadow:0 2px 12px #080f0d55}
+    #hint{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);padding:9px 14px;background:#101a17e8;border:1px solid #d8b46c88;border-radius:3px;color:#f5e6c6;font-size:13px;white-space:nowrap;display:none;box-shadow:0 4px 18px #090f0eaa}.key{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 5px;border:1px solid #d6bd82;border-radius:3px;color:#f4d991;margin-right:6px;font:11px Arial,sans-serif}
+    .bottom{position:absolute;bottom:15px;left:18px;display:flex;gap:8px;align-items:flex-end}.help{background:#121b17d9;border:1px solid #d9c38b44;padding:8px 11px;color:#cabfa5;font:11px/1.55 Arial,sans-serif;border-radius:3px}.combat{display:flex;gap:7px;align-items:center}.slot{width:52px;height:52px;position:relative;display:grid;place-items:center;background:linear-gradient(145deg,#29352f,#111916);border:1px solid #d6bd8277;box-shadow:0 4px 14px #0008;border-radius:3px;font-size:22px}.slot small{position:absolute;left:4px;top:3px;font:9px Arial,sans-serif;color:#d9c58f}.slot em{position:absolute;right:4px;bottom:3px;font:10px Arial,sans-serif;color:#d9c58f;font-style:normal}.slotlabel{font:10px Arial,sans-serif;color:#d2c5a5;text-align:center;margin-top:4px}
+    #toast{position:absolute;top:145px;left:50%;transform:translate(-50%,-10px);opacity:0;transition:.24s;background:#17241eef;border:1px solid #dfbf77;border-radius:3px;padding:10px 16px;color:#f2dfb5;font-size:13px;box-shadow:0 5px 25px #0e1712;white-space:nowrap;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+    #damage{position:absolute;inset:0;opacity:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 35%,#b631254d 100%);transition:opacity .15s}
+    #dialogShade,#panelShade,#titleScreen,#ending{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:#080e0c88;backdrop-filter:blur(3px)}.dialog{width:min(600px,calc(100% - 32px));background:linear-gradient(145deg,#28382f,#17231e 78%);border:1px solid #d6bd8290;box-shadow:0 20px 70px #080f0ddd;padding:25px 28px 23px;position:relative}.dialog:before{content:"";position:absolute;inset:5px;border:1px solid #e7d4a420;pointer-events:none}.kicker,.pkicker{font:10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.2em;color:#d0b779}.dialog h2,.panel h2{font-size:27px;font-weight:normal;color:#f4e9d0;margin:7px 0 12px}.dialog p{font-size:16px;line-height:1.65;color:#ded6c4;white-space:pre-line;margin:0 0 18px}.actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}.action{padding:9px 14px;border:1px solid #ccb57977;background:#374b3a;color:#f3e7c9;border-radius:2px;font-size:13px}.action:hover{background:#516748;border-color:#e4bd70}.action.secondary{background:transparent;color:#cabf9f}.action.gold{background:#9e7840;color:#fff4d2}
+    #panelShade{z-index:6}.panel{width:min(760px,calc(100% - 30px));max-height:min(82vh,720px);overflow:auto;background:linear-gradient(135deg,#26362e,#17231e 80%);border:1px solid #d6bd8280;box-shadow:0 20px 80px #080f0ddd;padding:26px 29px}.panelhead{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid #d9c38b33;padding-bottom:14px;margin-bottom:17px}.panel h2{margin-bottom:0}.close{border:1px solid var(--line);background:transparent;width:32px;height:32px;color:#e6d8b9}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{border:1px solid #d7c18c30;background:#ffffff06;padding:14px 15px;min-height:84px}.card h3{margin:0 0 7px;font-weight:normal;color:#efd79f;font-size:17px}.card p{margin:0;color:#cfc6b2;font:13px/1.55 Arial,sans-serif}.row{display:flex;justify-content:space-between;border-bottom:1px solid #d9c38b24;padding:10px 2px;color:#e3dac6}.goldtext{color:#e6c678}.enemyline{padding:10px 0;border-bottom:1px solid #d9c38b24}
+    #titleScreen{z-index:8;background:linear-gradient(90deg,#09110e88,#0c151733 52%,#09100d88);backdrop-filter:none;text-align:center}.titleinner{max-width:780px;padding:34px 25px}.titlecrest{margin:0 auto 13px;width:66px;height:66px;border:1px solid #e6ca82;border-radius:50%;display:grid;place-items:center}.titlecrest svg{width:39px;height:42px}.overline{font:10px Arial,sans-serif;letter-spacing:.35em;color:#e9d398;text-transform:uppercase}h1{font-size:clamp(38px,6.6vw,76px);font-weight:normal;line-height:.96;letter-spacing:.015em;margin:19px 0 12px;color:#fff1d2;text-shadow:0 4px 22px #080e0b}h1 span{display:block;font-size:.48em;letter-spacing:.22em;color:#e4c47a;margin-top:17px}.subtitle{color:#e1d8c6;font-size:16px;line-height:1.65;max-width:580px;margin:20px auto 23px;text-shadow:0 1px 6px #101812}.titleactions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.titlebutton{padding:13px 22px;min-width:185px;border:1px solid #e6c77e;background:linear-gradient(#a37c3f,#71532e);color:#fff3d3;font-size:15px;box-shadow:0 6px 24px #0a110f80}.titlebutton:hover{filter:brightness(1.13)}.titlebutton.ghost{background:#19261eaa;border-color:#dbc89777}.controls{margin-top:24px;color:#ded4bd;font:11px/1.9 Arial,sans-serif;letter-spacing:.04em}.proposal{margin-top:14px;color:#cdbd94;font:10px Arial,sans-serif;letter-spacing:.07em}
+    #mobile{display:none;position:absolute;inset:0;z-index:3;pointer-events:none}.stick{position:absolute;bottom:25px;left:18px;width:112px;height:112px;border-radius:50%;border:1px solid #eee3c477;background:#24352c99;pointer-events:auto;touch-action:none}.nub{position:absolute;width:44px;height:44px;left:33px;top:33px;border-radius:50%;background:#c9ad6a99;border:1px solid #f0dda0}#touchAttack,#touchUse{position:absolute;bottom:35px;right:22px;width:66px;height:66px;border-radius:50%;border:1px solid #f2d28d;background:#75603dbb;color:#fff1cf;font-size:11px;pointer-events:auto;touch-action:manipulation}#touchUse{right:99px;width:49px;height:49px;bottom:30px}
+    @media(max-width:760px){.top{top:9px;left:9px;right:9px;grid-template-columns:auto minmax(140px,1fr) auto;gap:7px}.brand-title{font-size:9px}.brand-sub{font-size:9px}.crest{width:30px;height:33px}.quest{padding:7px 9px}.quest strong{font-size:11px}.stats{display:none}#mapbox{width:99px;height:90px}.quickbuttons{display:none}#zone{top:auto;bottom:109px;font-size:10px}.bottom{display:none}#hint{bottom:116px;font-size:11px}.panel{padding:19px}.grid{grid-template-columns:1fr}.dialog{padding:21px 20px}.dialog p{font-size:15px}#mobile{display:block}}
+    @media(max-height:500px){.titleinner{padding:10px}.titlecrest{width:45px;height:45px;margin-bottom:5px}.titlecrest svg{width:28px;height:30px}.subtitle{margin:9px auto 12px}h1{font-size:44px;margin:8px 0}.controls{margin-top:10px}.proposal{margin-top:6px}}
+  </style>
+</head>
+<body>
+<main id="game">
+  <canvas id="world" aria-label="Wittlage, spielbare 3D-Welt"></canvas><div class="shade"></div><div id="damage"></div>
+  <section id="hud">
+    <div class="top">
+      <div class="brand">
+        <svg class="crest" viewBox="0 0 48 52" aria-label="Krone mit Flügeln"><g fill="none" stroke="#dfc27e" stroke-width="2"><path d="M24 37C18 27 9 23 3 22c5 7 8 13 9 18 4-2 8-3 12-3 4 0 8 1 12 3 1-5 4-11 9-18-6 1-15 5-21 15Z"/><path d="M12 30 5 28m9 8-7-1m29-5 7-2m-9 8 7-1"/><path d="m15 25 2-9 7 6 7-6 2 9Z"/><path d="M17 25h14M19 11l1 5m8-5-1 5"/></g><circle cx="17" cy="14" r="1.5" fill="#dfc27e"/><circle cx="31" cy="14" r="1.5" fill="#dfc27e"/></svg>
+        <div><div class="brand-title">Wittlage</div><div class="brand-sub">Schatten über der Burg</div></div>
+      </div>
+      <div class="quest"><small id="questLabel">Auftrag</small><strong id="questText">Sprich mit Meffi</strong></div>
+      <div class="top-right">
+        <div class="tool stats"><div class="stat-line"><span id="levelLabel">STUFE 1</span><span id="hpLabel">100 / 100</span></div><div class="meter"><div id="hpFill" class="fill hp-fill"></div></div><div class="stat-line"><span>ERFAHRUNG</span><span id="xpLabel">0 / 100</span></div><div class="meter"><div id="xpFill" class="fill xp-fill"></div></div></div>
+        <div id="mapbox" class="tool"><div class="mapcap">Wegkarte</div><canvas id="minimap"></canvas></div>
+        <div class="quickbuttons"><button class="iconbtn" id="journalBtn" title="Tagebuch (J)">✧</button><button class="iconbtn" id="bagBtn" title="Tasche (I)">▤</button><button class="iconbtn" id="mapBtn" title="Karte (M)">⌖</button></div>
+      </div>
+    </div>
+    <div id="zone">Dorfplatz</div><div id="hint"></div>
+    <div class="bottom">
+      <div class="help"><span class="key">WASD</span>gehen &nbsp; <span class="key">Shift</span>laufen &nbsp; <span class="key">Maus</span>Kamera<br><span class="key">F</span>interagieren &nbsp; <span class="key">I</span>Tasche &nbsp; <span class="key">J</span>Tagebuch</div>
+      <div><div class="combat"><div><div class="slot"><small>LMB</small>⚔</div><div class="slotlabel">Schlag</div></div><div><div class="slot"><small>E</small>◉<em id="potionCount">0</em></div><div class="slotlabel">Trank</div></div></div></div>
+    </div>
+    <div id="toast"></div>
+  </section>
+  <div id="mobile"><div class="stick" id="stick"><div class="nub" id="nub"></div></div><button id="touchUse">TRANK</button><button id="touchAttack">ANGRIFF</button></div>
+  <div id="dialogShade"><div class="dialog"><div class="kicker" id="dialogKicker">Begegnung</div><h2 id="dialogName">Reisender</h2><p id="dialogText"></p><div class="actions" id="dialogActions"></div></div></div>
+  <div id="panelShade"><div class="panel"><div class="panelhead"><div><div class="pkicker" id="panelKicker">Wittlage</div><h2 id="panelTitle"></h2></div><button class="close" id="panelClose">×</button></div><div id="panelBody"></div></div></div>
+  <div id="titleScreen"><div class="titleinner">
+    <div class="titlecrest"><svg viewBox="0 0 48 52"><g fill="none" stroke="#dfc27e" stroke-width="2"><path d="M24 38C17 27 9 23 3 22c5 7 8 13 9 18 4-2 8-3 12-3 4 0 8 1 12 3 1-5 4-11 9-18-6 1-14 5-21 16Z"/><path d="m15 25 2-9 7 6 7-6 2 9Z"/></g><circle cx="17" cy="14" r="1.5" fill="#dfc27e"/><circle cx="31" cy="14" r="1.5" fill="#dfc27e"/></svg></div>
+    <div class="overline">Ein östliches Fantasy-Action-Rollenspiel</div><h1>WITTLAGE<span>SCHATTEN ÜBER DER BURG</span></h1>
+    <p class="subtitle">Unter der Burg sammeln sich die Nebelmale. Zieh dein Schwert, verteidige das Grenzdorf und entdecke, was im alten Zedernhain erwacht ist.</p>
+    <div class="titleactions"><button class="titlebutton" id="startBtn">Abenteuer beginnen</button><button class="titlebutton ghost" id="continueBtn" style="display:none">Reise fortsetzen</button></div>
+    <div class="controls">WASD bewegen · Maus ziehen für die Kamera · Linksklick oder Leertaste angreifen · F interagieren · E Heiltrank</div>
+    <div class="proposal">EIGENSTÄNDIGE WELT UND FIGUREN · NEUE HANDLUNGSELEMENTE SIND GESTALTUNGSVORSCHLÄGE</div>
+  </div></div>
+  <div id="ending"><div class="dialog" style="text-align:center"><div class="kicker">Die Wache von Wittlage</div><h2>Das Dorf hält stand</h2><p id="endingText"></p><div class="actions" style="justify-content:center"><button class="action gold" id="endingContinue">Weiter erkunden</button><button class="action secondary" id="endingTitle">Zum Titel</button></div></div></div>
+</main>
+<script type="module" src="./game.js"></script>
+</body>
+</html>
+
